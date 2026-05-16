@@ -1,0 +1,630 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>My World | Talenta & Erland</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Poppins', sans-serif;
+    }
+
+    body {
+      overflow-x: hidden;
+      background: black;
+      color: white;
+    }
+
+    canvas {
+      position: fixed;
+      top: 0;
+      left: 0;
+      z-index: -1;
+    }
+
+    .overlay {
+      position: relative;
+      min-height: 100vh;
+      width: 100%;
+      background: linear-gradient(to bottom, rgba(0,0,0,0.2), rgba(0,0,0,0.8));
+    }
+
+    .hero {
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      flex-direction: column;
+      text-align: center;
+      padding: 20px;
+    }
+
+    .hero h1 {
+      font-size: 70px;
+      background: linear-gradient(90deg, #ff8ec7, #ffffff, #a58bff);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      animation: glow 3s infinite alternate;
+      letter-spacing: 2px;
+    }
+
+    .hero h2 {
+      margin-top: 15px;
+      font-size: 24px;
+      color: #f4dfff;
+      font-weight: 300;
+    }
+
+    .hero p {
+      max-width: 750px;
+      margin-top: 25px;
+      line-height: 1.9;
+      color: #f0e6ff;
+      font-size: 18px;
+    }
+
+    .heart {
+      font-size: 80px;
+      animation: pulse 1.5s infinite;
+      margin-bottom: 10px;
+    }
+
+    .scroll {
+      margin-top: 40px;
+      font-size: 14px;
+      opacity: 0.8;
+      animation: float 2s infinite ease-in-out;
+    }
+
+    .gallery-section {
+      padding: 100px 20px;
+      position: relative;
+      z-index: 10;
+    }
+
+    .section-title {
+      text-align: center;
+      font-size: 50px;
+      margin-bottom: 60px;
+      color: #ffd6f7;
+    }
+
+    .gallery {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 30px;
+      max-width: 1200px;
+      margin: auto;
+    }
+
+    .card {
+      position: relative;
+      height: 420px;
+      border-radius: 25px;
+      overflow: hidden;
+      backdrop-filter: blur(12px);
+      background: rgba(255,255,255,0.08);
+      border: 1px solid rgba(255,255,255,0.15);
+      transition: 0.5s ease;
+      transform-style: preserve-3d;
+      box-shadow: 0 0 30px rgba(174, 119, 255, 0.25);
+    }
+
+    .card:hover {
+      transform: rotateY(8deg) rotateX(5deg) scale(1.03);
+      box-shadow: 0 0 40px rgba(255, 192, 203, 0.4);
+    }
+
+    .card img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .card::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(to top, rgba(0,0,0,0.75), transparent);
+    }
+
+    .card-text {
+      position: absolute;
+      bottom: 20px;
+      left: 20px;
+      z-index: 2;
+    }
+
+    .card-text h3 {
+      font-size: 22px;
+      color: white;
+    }
+
+    .card-text p {
+      color: #f2dfff;
+      margin-top: 6px;
+      font-size: 14px;
+    }
+
+    .message-section {
+      padding: 120px 20px;
+      text-align: center;
+      max-width: 900px;
+      margin: auto;
+    }
+
+    .message-box {
+      background: rgba(255,255,255,0.08);
+      border: 1px solid rgba(255,255,255,0.15);
+      backdrop-filter: blur(10px);
+      border-radius: 30px;
+      padding: 50px;
+      box-shadow: 0 0 40px rgba(180, 111, 255, 0.2);
+    }
+
+    .message-box h2 {
+      font-size: 45px;
+      margin-bottom: 25px;
+      color: #ffd6ff;
+    }
+
+    .message-box p {
+      line-height: 2;
+      font-size: 18px;
+      color: #f3e9ff;
+    }
+
+    .music-button {
+      margin-top: 30px;
+      padding: 14px 30px;
+      border: none;
+      border-radius: 50px;
+      background: linear-gradient(90deg, #ff7eb3, #7e7bff);
+      color: white;
+      cursor: pointer;
+      font-size: 16px;
+      transition: 0.4s;
+    }
+
+    .music-button:hover {
+      transform: scale(1.08);
+    }
+
+    footer {
+      padding: 40px;
+      text-align: center;
+      color: #ddd;
+      font-size: 14px;
+    }
+
+    @keyframes pulse {
+      0% { transform: scale(1); }
+      50% { transform: scale(1.15); }
+      100% { transform: scale(1); }
+    }
+
+    @keyframes glow {
+      from {
+        text-shadow: 0 0 15px #ffb3d9;
+      }
+      to {
+        text-shadow: 0 0 35px #a78bfa;
+      }
+    }
+
+    @keyframes float {
+      0% { transform: translateY(0px); }
+      50% { transform: translateY(10px); }
+      100% { transform: translateY(0px); }
+    }
+
+    @media(max-width: 768px) {
+      .hero h1 {
+        font-size: 42px;
+      }
+
+      .hero h2 {
+        font-size: 18px;
+      }
+
+      .section-title {
+        font-size: 35px;
+      }
+
+      .message-box {
+        padding: 30px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <canvas id="bg"></canvas>
+
+  <div class="overlay">
+
+    <section class="hero">
+      <div class="heart">💜</div>
+
+      <h1>Galaxy of Love</h1>
+      <h2>Talenta Melodivany Berniada ✨ & ✨ Erland Ghozi Haq</h2>
+
+      <p>
+        Di antara jutaan bintang di galaksi,
+        aku tetap memilih kamu sebagai tempat pulang terbaik.
+        Terima kasih sudah hadir dan membuat hidupku lebih indah setiap harinya.
+      </p>
+
+      <button class="music-button" onclick="playMusic()">
+        Putar Musik 🎵
+      </button>
+
+      <div class="scroll">
+        Scroll untuk melihat semesta cintaku 🌌
+      </div>
+    </section>
+
+    <section class="gallery-section">
+      <h2 class="section-title">Melody's Gallery </h2>
+
+      <div class="gallery">
+
+        <div class="card">
+          <img src="C:\Users\Lenovo\Downloads\talenta\foto1.jpg.jpeg" alt="Talenta">
+          <div class="card-text">
+            <h3>My Favorite Girl</h3>
+            <p>cantik di setiap semesta ❤️</p>
+          </div>
+        </div>
+
+        <div class="card">
+          <img src="C:\Users\Lenovo\Downloads\talenta\foto2.jpg.jpeg" alt="Talenta">
+          <div class="card-text">
+            <h3>My Happiness</h3>
+            <p>senyummu rumah ternyaman</p>
+          </div>
+        </div>
+
+        <div class="card">
+          <img src="C:\Users\Lenovo\Downloads\talenta\foto3.jpg.jpeg" alt="Talenta">
+          <div class="card-text">
+            <h3>My Universe</h3>
+            <p>aku mencintaimu selalu</p>
+          </div>
+        </div>
+
+        <div class="card">
+          <img src="C:\Users\Lenovo\Downloads\talenta\foto4.jpg.jpeg" alt="Talenta">
+          <div class="card-text">
+            <h3>Forever With You</h3>
+            <p>Kamu alasanku tenang</p>
+          </div>
+        </div>
+
+        <div class="card">
+          <img src="C:\Users\Lenovo\Downloads\foto5.jpeg" alt="Talenta">
+          <div class="card-text">
+            <h3>My Sunshine</h3>
+            <p>happy anniversary sayang 💫</p>
+          </div>
+        </div>
+
+        <div class="card">
+          <img src="C:\Users\Lenovo\Downloads\foto6.jpeg" alt="Talenta">
+          <div class="card-text">
+            <h3>My Calm</h3>
+            <p>Cantik di setiap semesta</p>
+          </div>
+        </div>
+
+        <div class="card">
+          <img src="D:\Talenta Melodivany Berniada\foto7.jpeg" alt="Talenta">
+          <div class="card-text">
+            <h3>My Princess</h3>
+            <p>Tatapanmu penuh hangat</p>
+          </div>
+        </div>
+
+        <div class="card">
+          <img src="D:\Talenta Melodivany Berniada\foto8.jpeg" alt="Talenta">
+          <div class="card-text">
+            <h3>My Sweetheart</h3>
+            <p>Tawamu candu bahagia</p>
+          </div>
+        </div>
+
+        <div class="card">
+          <img src="D:\Talenta Melodivany Berniada\foto9.jpeg" alt="Talenta">
+          <div class="card-text">
+            <h3>My World</h3>
+            <p>Hadirmu menenangkan dunia</p>
+          </div>
+        </div>
+
+        <div class="card">
+          <img src="D:\Talenta Melodivany Berniada\foto10.jpeg" alt="Talenta">
+          <div class="card-text">
+            <h3>My Everything</h3>
+            <p>Kamu seindah senja</p>
+          </div>
+        </div>
+
+        <div class="card">
+          <img src="D:\Talenta Melodivany Berniada\foto11.jpeg" alt="Talenta">
+          <div class="card-text">
+            <h3>My Universe</h3>
+            <p>Dekatmu terasa pulang</p>
+          </div>
+        </div>
+
+        <div class="card">
+          <img src="D:\Talenta Melodivany Berniada\foto 12.jpeg" alt="Talenta">
+          <div class="card-text">
+            <h3>My Dream</h3>
+            <p>Kamu favorit semesta</p>
+          </div>
+        </div>
+
+        <div class="card">
+          <img src="D:\Talenta Melodivany Berniada\foto 13.jpeg" alt="Talenta">
+          <div class="card-text">
+            <h3>My Destiny</h3>
+            <p>Senyummu penyembuh hati</p>
+          </div>
+        </div>
+
+        <div class="card">
+          <img src="D:\Talenta Melodivany Berniada\foto 14.jpeg" alt="Talenta">
+          <div class="card-text">
+            <h3>My Beloved</h3>
+            <p>Cantikmu tak tergantikan</p>
+          </div>
+        </div>
+
+        <div class="card">
+          <img src="D:\Talenta Melodivany Berniada\foto 15.jpeg" alt="Talenta">
+          <div class="card-text">
+            <h3>My Soulmate</h3>
+            <p>Bersamamu terasa utuh</p>
+          </div>
+        </div>
+
+        <div class="card">
+          <img src="D:\Talenta Melodivany Berniada\foto 16.jpeg" alt="Talenta">
+          <div class="card-text">
+            <h3>My Treasure</h3>
+            <p>Kamu rumah terbaikku</p>
+          </div>
+        </div>
+
+        <div class="card">
+          <img src="D:\Talenta Melodivany Berniada\foto 17.jpeg" alt="Talenta">
+          <div class="card-text">
+            <h3>My Reason</h3>
+            <p>Manismu sederhana</p>
+          </div>
+        </div>
+
+        <div class="card">
+          <img src="D:\Talenta Melodivany Berniada\foto 18.jpeg" alt="Talenta">
+          <div class="card-text">
+            <h3>My Safe Place</h3>
+            <p>Kamu indah tanpa usaha</p>
+          </div>
+        </div>
+
+        <div class="card">
+          <img src="D:\Talenta Melodivany Berniada\foto 19.jpeg" alt="Talenta">
+          <div class="card-text">
+            <h3>My Favorite Person</h3>
+            <p>Pelukmu penuh nyaman</p>
+          </div>
+        </div>
+
+        <div class="card">
+          <img src="D:\Talenta Melodivany Berniada\foto 20.jpeg" alt="Talenta">
+          <div class="card-text">
+            <h3>My Cute Girl</h3>
+            <p>Matamu sedalam laut</p>
+          </div>
+        </div>
+
+        <div class="card">
+          <img src="D:\Talenta Melodivany Berniada\foto 21.jpeg" alt="Talenta">
+          <div class="card-text">
+            <h3>My Inspiration</h3>
+            <p>Kamu selalu istimewa</p>
+          </div>
+        </div>
+        
+        <div class="card">
+          <img src="D:\Talenta Melodivany Berniada\foto 22.jpeg" alt="Talenta">
+          <div class="card-text">
+            <h3>My Miracle</h3>
+            <p>Senyummu meneduhkan</p>
+          </div>
+        </div>
+
+        <div class="card">
+          <img src="D:\Talenta Melodivany Berniada\foto 23.jpeg" alt="Talenta">
+          <div class="card-text">
+            <h3>My Comfort</h3>
+            <p>Hadirmu selalu cukup</p>
+          </div>
+        </div>
+
+        <div class="card">
+          <img src="D:\Talenta Melodivany Berniada\foto 24.jpeg" alt="Talenta">
+          <div class="card-text">
+            <h3>My Joy</h3>
+            <p>Kamu selembut hujan</p>
+          </div>
+        </div>
+
+        <div class="card">
+          <img src="D:\Talenta Melodivany Berniada\foto 25.jpeg" alt="Talenta">
+          <div class="card-text">
+            <h3>My Candy</h3>
+            <p>Cantikmu tak habis</p>
+          </div>
+        </div>
+
+        <div class="card">
+          <img src="D:\Talenta Melodivany Berniada\foto 26.jpeg" alt="Talenta">
+          <div class="card-text">
+            <h3>My Rose</h3>
+            <p>Kamu penenang hati</p>
+          </div>
+        </div>
+
+        <div class="card">
+          <img src="D:\Talenta Melodivany Berniada\foto 27.jpeg" alt="Talenta">
+          <div class="card-text">
+            <h3>My Paradise</h3>
+            <p>Tawamu favoritku</p>
+          </div>
+        </div>
+
+        <div class="card">
+          <img src="D:\Talenta Melodivany Berniada\foto 28.jpeg" alt="Talenta">
+          <div class="card-text">
+            <h3>My Bluesky</h3>
+            <p>Kamu alasanku pulang</p>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <section class="message-section">
+      <div class="message-box">
+        <h2>Untuk Talenta 💖</h2>
+
+        <p>
+          Kalau dunia terlalu berat,
+          aku harap kamu selalu ingat kalau ada aku yang akan tetap tinggal.
+          <br><br>
+          Aku mungkin tidak sempurna,
+          tapi cintaku ke kamu selalu tulus.
+          <br><br>
+          Terima kasih karena selalu memilih aku.
+          Terima kasih sudah menjadi bagian paling indah di hidupku.
+          <br><br>
+          Semoga kita tetap bersama,
+          sampai waktu berhenti dan bintang terakhir di galaksi padam.
+          <br><br>
+          — Erland Ghozi Haq 💜
+        </p>
+      </div>
+    </section>
+
+    <footer>
+      Made with Love Across The Galaxy 🌌
+    </footer>
+
+  </div>
+
+  <audio id="music" loop>
+    <source src="D:\Talenta Melodivany Berniada\Christina_Perri_-_A_Thousand_Years_CeeNaija.com_.mp3" type="audio/mpeg">
+  </audio>
+
+  <script>
+
+    function playMusic() {
+      document.getElementById('music').play();
+    }
+
+    const scene = new THREE.Scene();
+
+    const camera = new THREE.PerspectiveCamera(
+      75,
+      window.innerWidth / window.innerHeight,
+      0.1,
+      1000
+    );
+
+    const renderer = new THREE.WebGLRenderer({
+      canvas: document.querySelector('#bg'),
+      alpha: true,
+    });
+
+    renderer.setPixelRatio(window.devicePixelRatio);
+    renderer.setSize(window.innerWidth, window.innerHeight);
+
+    camera.position.setZ(30);
+
+    renderer.render(scene, camera);
+
+    const geometry = new THREE.BufferGeometry();
+    const vertices = [];
+
+    for (let i = 0; i < 12000; i++) {
+      const x = (Math.random() - 0.5) * 2000;
+      const y = (Math.random() - 0.5) * 2000;
+      const z = (Math.random() - 0.5) * 2000;
+      vertices.push(x, y, z);
+    }
+
+    geometry.setAttribute(
+      'position',
+      new THREE.Float32BufferAttribute(vertices, 3)
+    );
+
+    const material = new THREE.PointsMaterial({
+      color: 0xffffff,
+      size: 1.2,
+    });
+
+    const stars = new THREE.Points(geometry, material);
+    scene.add(stars);
+
+    const moonTexture = new THREE.TextureLoader().load(
+      'https://threejsfundamentals.org/threejs/resources/images/moon.jpg'
+    );
+
+    const moon = new THREE.Mesh(
+      new THREE.SphereGeometry(7, 32, 32),
+      new THREE.MeshStandardMaterial({ map: moonTexture })
+    );
+
+    scene.add(moon);
+
+    const pointLight = new THREE.PointLight(0xffffff);
+    pointLight.position.set(20, 20, 20);
+
+    const ambientLight = new THREE.AmbientLight(0xffffff, 0.5);
+
+    scene.add(pointLight, ambientLight);
+
+    function animate() {
+      requestAnimationFrame(animate);
+
+      stars.rotation.y += 0.0005;
+      moon.rotation.y += 0.003;
+      moon.rotation.x += 0.001;
+
+      renderer.render(scene, camera);
+    }
+
+    animate();
+
+    window.addEventListener('resize', () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+
+  </script>
+
+</body>
+</html>
